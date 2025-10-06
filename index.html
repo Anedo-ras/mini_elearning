@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini E-Learning Platform</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+      color: #333;
+    }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: 2rem auto;
+    }
+    h2 {
+      margin-bottom: 1rem;
+    }
+    .course-list, .lesson-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .hidden {
+      display: none;
+    }
+    .completed {
+      color: green;
+      font-weight: bold;
+    }
+    /* Simple login styles */
+    #login-page {
+      text-align: center;
+      margin-top: 3rem;
+    }
+    input {
+      padding: 0.5rem;
+      margin: 0.5rem;
+      width: 200px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mini E-Learning Platform</h1>
+  </header>
+
+  <div class="container">
+    <!-- Login Page -->
+    <div id="login-page">
+      <h2>Login / Sign Up</h2>
+      <input type="text" id="username" placeholder="Enter Username"><br>
+      <button onclick="login()">Login</button>
+    </div>
+
+    <!-- Home Page -->
+    <div id="home-page" class="hidden">
+      <h2>Available Courses</h2>
+      <div id="course-list" class="course-list"></div>
+    </div>
+
+    <!-- Course Detail Page -->
+    <div id="course-detail-page" class="hidden">
+      <button onclick="goHome()">← Back to Courses</button>
+      <h2 id="course-title"></h2>
+      <p id="course-status"></p>
+      <div id="lesson-list" class="lesson-list"></div>
+      <button id="complete-btn" onclick="markCompleted()">Mark as Completed</button>
+    </div>
+  </div>
+
+  <script>
+    // Course data
+    const courses = [
+      {
+        id: 1,
+        title: "HTML Basics",
+        lessons: ["Introduction to HTML", "Tags & Elements", "Forms & Inputs"]
+      },
+      {
+        id: 2,
+        title: "CSS Fundamentals",
+        lessons: ["Selectors & Properties", "Box Model", "Flexbox & Grid"]
+      },
+      {
+        id: 3,
+        title: "JavaScript Essentials",
+        lessons: ["Variables & Data Types", "Functions & Events", "DOM Manipulation"]
+      }
+    ];
+
+    let currentCourse = null;
+    let completedCourses = JSON.parse(localStorage.getItem("completedCourses")) || [];
+    let currentUser = null;
+
+    // Login function
+    function login() {
+      const username = document.getElementById("username").value;
+      if (username.trim() === "") {
+        alert("Please enter a username.");
+        return;
+      }
+      currentUser = username;
+      document.getElementById("login-page").classList.add("hidden");
+      document.getElementById("home-page").classList.remove("hidden");
+      renderCourses();
+    }
+
+    // Render courses
+    function renderCourses() {
+      const courseList = document.getElementById("course-list");
+      courseList.innerHTML = "";
+      courses.forEach(course => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${course.title}</h3>
+          <p>${course.lessons.length} lessons</p>
+          <p class="${completedCourses.includes(course.id) ? 'completed' : ''}">
+            ${completedCourses.includes(course.id) ? "Completed" : "In Progress"}
+          </p>
+        `;
+        card.onclick = () => viewCourse(course.id);
+        courseList.appendChild(card);
+      });
+    }
+
+    // View course detail
+    function viewCourse(id) {
+      currentCourse = courses.find(c => c.id === id);
+      document.getElementById("home-page").classList.add("hidden");
+      document.getElementById("course-detail-page").classList.remove("hidden");
+
+      document.getElementById("course-title").innerText = currentCourse.title;
+      document.getElementById("course-status").innerText =
+        completedCourses.includes(currentCourse.id) ? "Status: Completed" : "Status: In Progress";
+
+      const lessonList = document.getElementById("lesson-list");
+      lessonList.innerHTML = "";
+      currentCourse.lessons.forEach((lesson, i) => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerText = `${i + 1}. ${lesson}`;
+        lessonList.appendChild(div);
+      });
+
+      document.getElementById("complete-btn").style.display =
+        completedCourses.includes(currentCourse.id) ? "none" : "block";
+    }
+
+    // Mark course as completed
+    function markCompleted() {
+      if (!completedCourses.includes(currentCourse.id)) {
+        completedCourses.push(currentCourse.id);
+        localStorage.setItem("completedCourses", JSON.stringify(completedCourses));
+        alert(currentCourse.title + " marked as completed!");
+        viewCourse(currentCourse.id); // refresh detail page
+      }
+    }
+
+    // Back to home
+    function goHome() {
+      document.getElementById("course-detail-page").classList.add("hidden");
+      document.getElementById("home-page").classList.remove("hidden");
+      renderCourses();
+    }
+  </script>
+</body>
+</html>
